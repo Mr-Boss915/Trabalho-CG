@@ -1,3 +1,16 @@
+## Compilar (Linux/CMake)
+```bash
+cmake -S . -B build
+cmake --build build -j
+cd "Tarefas CG" && ../build/viewer [cena.txt] [largura]
+```
+Usa o SDL3 do sistema ou baixa e compila junto se nao houver. Rodar de dentro de `Tarefas CG` (texturas e `.obj` sao lidos de la). No Windows continua valendo o projeto do Visual Studio.
+
+Em Linux com Wayland + driver NVIDIA, o SDL3 compilado so com X11 pode dar segfault ao abrir a janela. Contorno (renderizacao por software, que e o que o projeto usa):
+```bash
+SDL_FRAMEBUFFER_ACCELERATION=0 SDL_RENDER_DRIVER=software ../build/viewer
+```
+
 ## Formato da cena
 O txt com o conteudo da cena se encontra em arquives/scenes e para alterar o arquivo que o main pega e em viewer.cpp
 
