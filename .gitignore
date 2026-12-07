@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 # CMake
 build/
+/Tarefas CG/Archive/src/main.cpp

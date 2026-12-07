@@ -197,7 +197,10 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_WHEEL:
-                editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
+                if (SDL_GetModState() & SDL_KMOD_SHIFT)
+                    editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
+                else
+                    editor.zoom(e.wheel.y > 0 ? 1.1f : 1.f / 1.1f);
                 input = true;
                 break;
 

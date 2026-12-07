@@ -51,6 +51,9 @@ public:
     void dolly(float factor);                   // factor < 1 aproxima, > 1 afasta
     void pan(float right, float up);            // desloca olho E alvo no plano da tela
     void walk(float forward);                   // desloca olho E alvo ao longo do olhar
+    void resetCamera();
+    void zoom(float factor);
+    float zoomFactor() const { return zoom_; }
 
     std::string status() const;                 // texto para a barra de titulo
 
@@ -63,6 +66,12 @@ private:
 
     Vector3 eye_, target_, up_;
     float   fov_;
+
+    Vector3 eye0_, target0_, up0_;
+    float   fov0_ = 38.f;
+    Vector3 janela0_{ 1,1,1 };
+    float   zoom_ = 1.f;
+    void applyZoom();
 
     void rebuild(int i);
     void commit(const Mat4& op);                // M_[sel] = op * M_[sel]
