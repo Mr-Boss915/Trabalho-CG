@@ -113,11 +113,15 @@ bounded
 ```
 ### Transformacoes
 ```
-translate tx ty tz         scale sx sy sz
+translate tx ty tz
+scale sx sy sz
 rotatex g | rotatey g | rotatez g
 rotate ax ay az g          rotateq ax ay az g     # eixo arbitrário: mudança de base / quatérnio
-shear xy xz yx yz zx zy    mirror px py pz nx ny nz
-pivot cx cy cz             matrix m00 m01 ... m33   # 16 valores, linha a linha
+shear xy xz yx yz zx zy
+mirror px py pz nx ny nz
+pivot cx cy cz
+matrix m00 m01 ... m33   # 16 valores, linha a linha
+
 ```
 ```Inserir apos os objetos```
 
