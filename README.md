@@ -137,7 +137,8 @@ do objeto para guardar a transformação.
 | Clique esquerdo | Seleciona o objeto (picking); o ponto clicado vira o pivot |
 | Arrastar esquerdo | Aplica a transformação do modo atual |
 | Arrastar direito | Orbita a câmera |
-| Arrastar do meio / roda | Pan / aproximar |
+| Arrastar do meio / roda | Zoom|
+| Arrastar do meio / roda + Shift | Aproximar |
 | `T` `R` `V` `C` `H` `M` | Modo: translação, rotação, rotação em torno do olhar, escala, cisalhamento, espelho |
 | `X` `Y` `Z` / Espaço | Eixo da transformação / todos |
 | `W A S D Q E` | Move a câmera |
@@ -166,8 +167,8 @@ do objeto para guardar a transformação.
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
 | 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | - | - |
 | 3.1 | Projeção em perspectiva | Obrig. | Atendido | - |
-| 3.1.1.1 | Zoom out | Obrig. | - | - |
-| 3.1.1.2 | Zoom in | Obrig. | - | - |
+| 3.1.1.1 | Zoom out | Obrig. | Atendido | - |
+| 3.1.1.2 | Zoom in | Obrig. | Atendido | - |
 | 3.1.2 | Perspectiva com um, dois e três pontos de fuga | +0,5 cada | - | - |
 | 3.2 | Projeção ortográfica | +0,5 | - | - |
 | 3.3 | Projeção oblíqua | +0,5 | - | - |
