@@ -77,6 +77,7 @@
     <ClInclude Include="TransformedObject.h" />
   </ItemGroup>
   <ItemGroup>
+    <Text Include="Archive\scenes\Farol.txt" />
     <Text Include="Archive\scenes\Testes.txt" />
     <Text Include="Archive\scenes\scene1.txt" />
     <Text Include="Archive\scenes\scene2.txt" />

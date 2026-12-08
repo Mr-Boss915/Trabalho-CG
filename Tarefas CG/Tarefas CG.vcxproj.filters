@@ -202,5 +202,8 @@
     <Text Include="Archive\scenes\Testes.txt">
       <Filter>Resource Files</Filter>
     </Text>
+    <Text Include="Archive\scenes\Farol.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
   </ItemGroup>
 </Project>

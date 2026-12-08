@@ -1,0 +1,111 @@
+# Ilha com farol e casa. Unidades em METROS, PRIMEIRO OCTANTE (x, y, z > 0), y = altura.
+# Usa cubo_q.obj (cubo de 0.04 m, base em y = 0.10).
+ 
+camera
+0.85 0.9 1.4
+0.5 0.32 0.5
+0 1 0
+38
+ 
+janela
+0.2 0.182 0.45
+ 
+ambient
+0.35 0.35 0.35
+ 
+background
+1 1 1
+ 
+# sol
+light
+0.2 0.9 0.9
+0.85 0.85 0.8
+ 
+# ---- MAR: plano limitado em y = 0.25 ----
+plane
+0.01 0.25 0.01
+0 0 1.2
+1.2 0 0
+0.0 0.6 0.9
+0.0 0.6 0.9
+0.0 0.6 0.9
+60
+bounded
+ 
+# ---- ILHA: esfera achatada (elipsoide) ----
+# Esfera R = 0.2 com centro y = 0.2; o scale 1 0.5 1 com pivot y = 0.22 comprime a altura:
+#   centro vertical final = 0.22 + 0.5 * (0.2 - 0.22) = 0.21, semi-eixo vertical = 0.1
+#   topo = 0.31 (0.06 acima do mar), base = 0.11, raio na linha d'agua ~ 0.18
+#   superficie a uma distancia d do centro:  y = 0.21 + 0.1 * sqrt(1 - d^2 / 0.04)
+sphere
+0.5 0.2 0.5
+0.2
+0.10 0.25 0.06
+0.22 0.50 0.14
+0.05 0.05 0.05
+10
+pivot
+0.5 0.22 0.5
+scale
+1 0.5 1
+ 
+# ---- FAROL: parede externa de pedra, ABERTA (so a casca; o interior e o quarto) ----
+# base em y = 0.29 (dentro da ilha), topo em y = 0.38
+cylinder
+0.455 0.29 0.525
+0 1 0
+0.09
+0.014
+0.30 0.26 0.22
+0.55 0.47 0.40
+0.10 0.10 0.10
+15
+open
+ 
+# ---- QUARTO: parede interna, raio um pouco menor, cor propria, tambem aberta ----
+# O chao do quarto e a propria superficie verde da ilha (y ~ 0.307 no eixo do farol).
+# Altura livre: de 0.307 ate 0.378.
+cylinder
+0.455 0.34 0.525
+0 1 0
+0.04
+0.0125
+0.60 0.55 0.30
+0.95 0.88 0.50
+0.10 0.10 0.10
+15
+
+ 
+# luz do quarto: no eixo do farol, a meia altura livre
+light
+0.455 0.3438 0.525
+0.7 0.6 0.35
+ 
+# ---- TOPO DO FAROL: cone (base em y = 0.38, ponta em y = 0.41) ----
+# ATENCAO: o cone tampa o quarto. Para ver o interior pela abertura de cima,
+# comente (ponha # em) as linhas deste bloco.
+cone
+0.455 0.38 0.525
+0 1 0
+0.03
+0.0165
+0.55 0.55 0.55
+0.90 0.90 0.90
+0.40 0.40 0.40
+60
+ 
+# ---- CASA: cubo escalado, base apoiada na ilha ----
+# a superficie sob a casa fica em y ~ 0.309..0.310; base em 0.305 (embutida), topo em 0.321
+mesh
+cubo_q.obj
+0.30 0.18 0.10
+0.62 0.40 0.22
+0.10 0.10 0.10
+15
+pivot
+0.25 0.10 0.30
+scale
+0.7 0.4 0.4
+translate
+0.25 0.205 0.21
+ 

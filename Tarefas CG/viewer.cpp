@@ -24,7 +24,7 @@ namespace fs = std::filesystem;
 static fs::path cenaPadrao() {
     fs::path sourceFile(__FILE__);
     fs::path projectDirectory = sourceFile.parent_path();
-    return projectDirectory / "Archive" / "scenes" / "Testes.txt";
+    return projectDirectory / "Archive" / "scenes" / "Farol.txt";
 }
 
 static void savePPM(const char* path, const std::vector<uint32_t>& px, int W, int H) {
@@ -197,9 +197,9 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_WHEEL:
-                if (SDL_GetModState() & SDL_KMOD_SHIFT)
+                if (SDL_GetModState() & SDL_KMOD_SHIFT)       // Shift + roda: anda com a camera
                     editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
-                else
+                else                                          // roda: zoom in / zoom out
                     editor.zoom(e.wheel.y > 0 ? 1.1f : 1.f / 1.1f);
                 input = true;
                 break;
