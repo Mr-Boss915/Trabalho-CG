@@ -17,15 +17,15 @@ public:
 
     static float windowDistance(const Scene&);
 
-    Ray pixelRay(const Scene&, int x, int y, int W, int H, float dist)const;
-    void renderTo(const Scene&, int W, int H, float dist, int step,
+    Ray pixelRay(const Scene&, int x, int y, int W, int H)const;
+    void renderTo(const Scene&, int W, int H, int step,
         std::vector<uint32_t>& argb, std::vector<int>& ids)const;
 
     // dispara o raio do pixel (x,y) e devolve o indice em s.objects
-    int pickAt(const Scene&, int x, int y, int W, int H, float dist, Vector3* point = nullptr)const;
+    int pickAt(const Scene&, int x, int y, int W, int H, Vector3* point = nullptr)const;
 
     // devolve o HitRecord
-    int pickHit(const Scene&, int x, int y, int W, int H, float dist, HitRecord& hit, Ray* ray = nullptr)const;
+    int pickHit(const Scene&, int x, int y, int W, int H, HitRecord& hit, Ray* ray = nullptr)const;
 
-    bool project(const Scene&, const Vector3& p, int W, int H, float dist, float& sx, float& sy)const;
+    bool project(const Scene&, const Vector3& p, int W, int H, float& sx, float& sy)const;
 };
