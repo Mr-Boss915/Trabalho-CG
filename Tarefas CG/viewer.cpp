@@ -39,6 +39,15 @@ static void savePPM(const char* path, const std::vector<uint32_t>& px, int W, in
 }
 
 int main(int argc, char** argv) {
+    // modo sem janela: viewer cena.txt [largura] --render saida.ppm
+    std::string renderOut;
+    for (int i = 1; i + 1 < argc; ++i)
+        if (std::string(argv[i]) == "--render") {
+            renderOut = argv[i + 1];
+            for (int j = i; j + 2 < argc; ++j) argv[j] = argv[j + 2];
+            argc -= 2;
+            break;
+        }
     std::string scenePath = (argc > 1) ? std::string(argv[1]) : cenaPadrao().string();
 
     Scene scene;
@@ -49,12 +58,20 @@ int main(int argc, char** argv) {
     float dist = Renderer::windowDistance(scene);
     float unit = dist / 200.f;
     const int   W = (argc > 2) ? std::max(200, std::atoi(argv[2])) : 800;
-    const float wj = scene.janela.getJanela().x, hj = scene.janela.getJanela().y;
+    const float wj = scene.janela.width(), hj = scene.janela.height();
     const int   H = std::max(100, int(W * hj / wj + 0.5f));
+
+    if (!renderOut.empty()) {
+        std::vector<uint32_t> px; std::vector<int> idv;
+        renderer.renderTo(scene, W, H, 1, px, idv);
+        savePPM(renderOut.c_str(), px, W, H);
+        std::cout << renderOut << " " << W << "x" << H << "\n";
+        return 0;
+    }
 
     SceneEditor editor(scene);
     editor.minDistance = 5.f * unit;
-    SceneConsole console(scene, editor, renderer, W, H, dist);
+    SceneConsole console(scene, editor, renderer, W, H);
 
     auto openScene = [&](const std::string& path) {
         try {
@@ -65,7 +82,7 @@ int main(int argc, char** argv) {
             unit = dist / 200.f;
             editor.minDistance = 5.f * unit;
             editor.reset();
-            console.setDist(dist);
+            console.resetPick();
             std::cout << "Cena aberta: " << path << " (" << editor.count() << " objetos)\n";
             console.printCamera();
             return true;
@@ -104,7 +121,7 @@ int main(int argc, char** argv) {
     auto setTitle = [&] { SDL_SetWindowTitle(win, ("Ray Tracer - " + editor.status()).c_str()); };
 
     auto draw = [&](int step) {
-        renderer.renderTo(scene, W, H, dist, step, img, ids);
+        renderer.renderTo(scene, W, H, step, img, ids);
 
         // contorno amarelo do objeto selecionado
         int s = editor.selected();
@@ -117,7 +134,7 @@ int main(int argc, char** argv) {
 
             // cruz vermelha no pivot
             float px, py;
-            if (renderer.project(scene, editor.pivot(), W, H, dist, px, py))
+            if (renderer.project(scene, editor.pivot(), W, H, px, py))
                 for (int k = -6; k <= 6; ++k) {
                     int xs[2] = { int(px) + k, int(px) }, ys[2] = { int(py), int(py) + k };
                     for (int j = 0; j < 2; ++j)
@@ -168,7 +185,7 @@ int main(int argc, char** argv) {
                 if (e.button.button == SDL_BUTTON_LEFT) {
                     lDown = true;
                     HitRecord hit; Ray ray(Vector3(0, 0, 0), Vector3(0, 0, -1));
-                    int idx = renderer.pickHit(scene, int(e.button.x), int(e.button.y), W, H, dist, hit, &ray);
+                    int idx = renderer.pickHit(scene, int(e.button.x), int(e.button.y), W, H, hit, &ray);
                     if (idx >= 0) editor.select(idx, hit.point); else editor.deselect();
                     console.onPick(idx, hit, ray, int(e.button.x), int(e.button.y));
                     setTitle(); input = true;
@@ -218,6 +235,11 @@ int main(int argc, char** argv) {
                 case SDLK_Z: editor.axis = A::Z;   break;
                 case SDLK_SPACE: editor.axis = A::All; break;
                 case SDLK_M: editor.mirror(); break;
+                case SDLK_1: editor.setProjection(Projection::Perspective); break;
+                case SDLK_2: editor.setProjection(Projection::Orthographic); break;
+                case SDLK_3: editor.setProjection(Projection::Oblique); break;
+                case SDLK_EQUALS: case SDLK_PLUS: case SDLK_KP_PLUS: editor.zoom(1.1f); break;
+                case SDLK_MINUS: case SDLK_KP_MINUS: editor.zoom(1.f / 1.1f); break;
                 case SDLK_TAB: editor.selectNext(); break;
                 case SDLK_BACKSPACE: editor.resetSelected(); break;
                 case SDLK_RIGHT: case SDLK_UP:    editor.apply(keyAmount(+1)); break;
@@ -275,6 +297,9 @@ int main(int argc, char** argv) {
         if (input) { dirty = true; lastInput = now; }
 
         if (dirty) {
+            dist = Renderer::windowDistance(scene);   // 'cam d' pode ter mudado
+            unit = dist / 200.f;
+            editor.minDistance = 5.f * unit;
             bool interacting = lDown || rDown || mDown || (now - lastInput < 150);
             lowRes = interacting;
             draw(interacting ? 4 : 1);

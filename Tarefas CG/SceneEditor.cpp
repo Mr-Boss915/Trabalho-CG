@@ -16,7 +16,7 @@ void SceneEditor::reset() {
     fov_ = scene_.camera.getFov();
 
     eye0_ = eye_; target0_ = target_; up0_ = up_; fov0_ = fov_;   // camera como veio do .txt
-    janela0_ = scene_.janela.getJanela();                          // janela como veio do .txt
+    janela0_ = scene_.janela;                                      // janela como veio do .txt
     zoom_ = 1.f;
 }
 
@@ -166,7 +166,8 @@ void SceneEditor::zoom(float factor) {
 }
 
 void SceneEditor::applyZoom() {
-    scene_.janela = Janela(Vector3(janela0_.x / zoom_, janela0_.y / zoom_, janela0_.z));
+    scene_.janela = janela0_;
+    scene_.janela.zoom(1.f / zoom_);
 }
 
 void SceneEditor::pan(float right, float up) {
@@ -190,6 +191,9 @@ std::string SceneEditor::status() const {
     s += modes[int(mode)];
     s += " | eixo: ";
     s += axes[int(axis)];
+    static const char* projs[] = { "perspectiva", "ortografica", "obliqua" };
+    s += " | proj: ";
+    s += projs[int(scene_.projection)];
     s += " | selecionado: ";
     s += (sel_ < 0) ? std::string("nenhum") : "#" + std::to_string(sel_);
     return s;

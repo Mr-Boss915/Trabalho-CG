@@ -160,6 +160,30 @@ Scene SceneLoader::loadFromFile(const std::string& f) {
             auto  j = v3(in);
             s.janela = Janela(j);
         }
+        else if (t == "window") {
+            float d, x0, x1, y0, y1;
+            in >> d >> x0 >> x1 >> y0 >> y1;
+            if (d <= 0 || x1 <= x0 || y1 <= y0)
+                throw std::runtime_error("window: precisa d>0, xmin<xmax e ymin<ymax");
+            s.janela = Janela(d, x0, x1, y0, y1);
+        }
+        else if (t == "projection") {
+            std::string kind;
+            in >> kind;
+            if (kind == "perspective" || kind == "persp") s.projection = Projection::Perspective;
+            else if (kind == "ortho" || kind == "orthographic") s.projection = Projection::Orthographic;
+            else if (kind == "oblique") {
+                s.projection = Projection::Oblique;
+                // angulo e k sao opcionais; sem eles mantem cabinet 45 graus
+                std::string tok;
+                for (float* dst : { &s.obliqueAngle, &s.obliqueK }) {
+                    if (!readToken(in, tok)) break;
+                    try { size_t n; float v = std::stof(tok, &n); if (n != tok.size()) throw 0; *dst = v; }
+                    catch (...) { pushBackToken(tok); break; }
+                }
+            }
+            else throw std::runtime_error("projection desconhecida: " + kind);
+        }
         else if (t == "ambient")    s.ambientLight = col(in);
         else if (t == "background") s.background = col(in);
         else if (t == "light") {
