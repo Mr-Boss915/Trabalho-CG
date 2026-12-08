@@ -170,24 +170,44 @@ void Renderer::render(const Scene& s, Framebuffer& fb)const {
 
 // adaptacoes para o novo modelo de display
 float Renderer::windowDistance(const Scene& s) {
+    if (s.janela.hasD()) return s.janela.d();
     const Vector3 eye = s.camera.getEye();
-    float dist = std::abs(eye.z - s.janela.getJanela().z);
-    if (dist < 1e-6f) dist = std::abs(s.janela.getJanela().z);
+    float dist = std::abs(eye.z - s.janela.z());
+    if (dist < 1e-6f) dist = std::abs(s.janela.z());
     return dist;
 }
 
-Ray Renderer::pixelRay(const Scene& s, int x, int y, int W, int H, float dist)const {
-    float wj = s.janela.getJanela().x;
-    float hj = s.janela.getJanela().y;
-    float delx = wj / W, dely = hj / H;
-    float cx = -wj / 2.f + delx / 2.f + delx * x;
-    float cy = hj / 2.f - dely / 2.f - dely * y;
-    const Vector3 eye = s.camera.getEye();
-    Vector3 cm = eye + (-s.camera.getW()) * dist + s.camera.getU() * cx + s.camera.getV() * cy;
-    return Ray(eye, (cm - eye).normalized());
+// Na ortografica/obliqua a janela e medida no plano do alvo: escala = |eye-alvo|/d,
+// assim a troca de projecao mantem o enquadramento e o dolly funciona como zoom.
+static float parallelScale(const Scene& s) {
+    return (s.camera.getEye() - s.camera.getLookAt()).length() / Renderer::windowDistance(s);
 }
 
-void Renderer::renderTo(const Scene& s, int W, int H, float dist, int step,
+static Vector3 obliqueShift(const Scene& s) {
+    constexpr float PI = 3.14159265358979323846f;
+    float a = s.obliqueAngle * PI / 180.f;
+    return s.camera.getU() * (std::cos(a) * s.obliqueK) + s.camera.getV() * (std::sin(a) * s.obliqueK);
+}
+
+Ray Renderer::pixelRay(const Scene& s, int x, int y, int W, int H)const {
+    const Janela& j = s.janela;
+    float delx = j.width() / W, dely = j.height() / H;
+    float cx = j.xmin() + delx / 2.f + delx * x;
+    float cy = j.ymax() - dely / 2.f - dely * y;
+    const Vector3 eye = s.camera.getEye();
+    const Vector3 u = s.camera.getU(), v = s.camera.getV(), w = s.camera.getW();
+
+    if (s.projection == Projection::Perspective) {
+        Vector3 cm = eye + (-w) * windowDistance(s) + u * cx + v * cy;
+        return Ray(eye, (cm - eye).normalized());
+    }
+    float sc = parallelScale(s);
+    Vector3 origin = eye + u * (cx * sc) + v * (cy * sc);
+    Vector3 dir = (s.projection == Projection::Oblique) ? (-w) - obliqueShift(s) : -w;
+    return Ray(origin, dir.normalized());
+}
+
+void Renderer::renderTo(const Scene& s, int W, int H, int step,
     std::vector<uint32_t>& argb, std::vector<int>& ids)const {
     if (step < 1) step = 1;
     argb.assign(size_t(W) * H, 0);
@@ -203,7 +223,7 @@ void Renderer::renderTo(const Scene& s, int W, int H, float dist, int step,
             for (int x0 = 0;x0 < W;x0 += step) {
                 // raio no centro do bloco
                 int cx = std::min(W - 1, x0 + step / 2), cy = std::min(H - 1, y0 + step / 2);
-                Ray r = pixelRay(s, cx, cy, W, H, dist);
+                Ray r = pixelRay(s, cx, cy, W, H);
                 HitRecord h; int idx = -1;
                 Color c = closestHit(s, r, h, &idx) ? shade(s, r, h) : s.background;
                 uint32_t px = 0xFF000000u | (to8(c.r) << 16) | (to8(c.g) << 8) | to8(c.b);
@@ -221,30 +241,39 @@ void Renderer::renderTo(const Scene& s, int W, int H, float dist, int step,
     for (auto& t : th) t.join();
 }
 
-int Renderer::pickHit(const Scene& s, int x, int y, int W, int H, float dist, HitRecord& hit, Ray* ray)const {
-    Ray r = pixelRay(s, x, y, W, H, dist);
+int Renderer::pickHit(const Scene& s, int x, int y, int W, int H, HitRecord& hit, Ray* ray)const {
+    Ray r = pixelRay(s, x, y, W, H);
     if (ray) *ray = r;
     int idx = -1;
     if (!closestHit(s, r, hit, &idx)) return -1;
     return idx;
 }
 
-int Renderer::pickAt(const Scene& s, int x, int y, int W, int H, float dist, Vector3* point)const {
+int Renderer::pickAt(const Scene& s, int x, int y, int W, int H, Vector3* point)const {
     HitRecord h;
-    int idx = pickHit(s, x, y, W, H, dist, h);
+    int idx = pickHit(s, x, y, W, H, h);
     if (idx >= 0 && point) *point = h.point;
     return idx;
 }
 
-bool Renderer::project(const Scene& s, const Vector3& p, int W, int H, float dist, float& sx, float& sy)const {
+bool Renderer::project(const Scene& s, const Vector3& p, int W, int H, float& sx, float& sy)const {
     const Vector3 eye = s.camera.getEye();
     Vector3 q = p - eye;
     float z = q.dot(-s.camera.getW());          // profundidade ao longo do olhar
-    if (z < 1e-4f) return false;
-    float cx = q.dot(s.camera.getU()) / z * dist;   // posicao na janela
-    float cy = q.dot(s.camera.getV()) / z * dist;
-    float wj = s.janela.getJanela().x, hj = s.janela.getJanela().y;
-    sx = (cx / wj + .5f) * W;
-    sy = (.5f - cy / hj) * H;
+    float cx, cy;
+    if (s.projection == Projection::Perspective) {
+        if (z < 1e-4f) return false;
+        float d = windowDistance(s);
+        cx = q.dot(s.camera.getU()) / z * d;    // posicao na janela
+        cy = q.dot(s.camera.getV()) / z * d;
+    } else {
+        float sc = parallelScale(s);
+        Vector3 sh = (s.projection == Projection::Oblique) ? obliqueShift(s) : Vector3(0, 0, 0);
+        cx = (q.dot(s.camera.getU()) + z * sh.dot(s.camera.getU())) / sc;
+        cy = (q.dot(s.camera.getV()) + z * sh.dot(s.camera.getV())) / sc;
+    }
+    const Janela& j = s.janela;
+    sx = (cx - j.xmin()) / j.width() * W;
+    sy = (j.ymax() - cy) / j.height() * H;
     return true;
 }

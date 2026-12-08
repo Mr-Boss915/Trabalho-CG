@@ -48,8 +48,8 @@ namespace {
 
 } // namespace
 
-SceneConsole::SceneConsole(Scene& s, SceneEditor& e, const Renderer& r, int W, int H, float dist)
-    : scene_(s), ed_(e), rend_(r), W_(W), H_(H), dist_(dist) {
+SceneConsole::SceneConsole(Scene& s, SceneEditor& e, const Renderer& r, int W, int H)
+    : scene_(s), ed_(e), rend_(r), W_(W), H_(H) {
 }
 
 bool SceneConsole::need(bool cond, const char* msg) const {
@@ -105,7 +105,16 @@ void SceneConsole::printCamera() const {
     const Camera& c = scene_.camera;
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "\nCamera:\nolho " << vec(c.getEye()) << "  \nalvo " << vec(c.getLookAt())
-        << "  \nup " << vec(c.getUp()) << "  \nfov " << c.getFov() << "\n";
+        << "  \nup " << vec(c.getUp()) << "\n";
+    const Janela& j = scene_.janela;
+    float d = Renderer::windowDistance(scene_);
+    constexpr float PI = 3.14159265358979323846f;
+    static const char* projs[] = { "perspectiva", "ortografica", "obliqua" };
+    std::cout << "projecao " << projs[int(scene_.projection)];
+    if (scene_.projection == Projection::Oblique)
+        std::cout << " (angulo " << scene_.obliqueAngle << ", k " << scene_.obliqueK << ")";
+    std::cout << "\njanela d " << d << "  x[" << j.xmin() << ", " << j.xmax() << "]  y[" << j.ymin() << ", " << j.ymax()
+        << "]  fov horizontal " << 2.f * std::atan(j.width() / 2.f / d) * 180.f / PI << "\n";
     std::cout << "          \nU(direita) " << vec(c.getU()) << "  \nV(cima) " << vec(c.getV())
         << "  \nW(tras) " << vec(c.getW()) << "\n";
 }
@@ -136,6 +145,10 @@ COMANDOS (angulos em graus; transformacoes atuam no objeto SELECIONADO)
     cam orbit YAW PITCH        gira em torno do alvo
     cam dolly F                F<1 aproxima, F>1 afasta
     cam pan DIREITA CIMA       cam walk D (frente/tras)
+    cam d D                    distancia focal (olho -> janela)
+    cam window XMIN XMAX YMIN YMAX
+    zoom F                     F<1 zoom in, F>1 zoom out (tambem teclas + e -)
+    proj persp | ortho | oblique [ANGULO K]   (tambem teclas 1, 2, 3)
   Cena
     recarregar                 recarrega a cena atual **nao funcional
   Outros: ajuda, sair
@@ -177,7 +190,7 @@ bool SceneConsole::execute(const std::string& line, bool& quit) {
         int x, y;
         if (!(in >> x >> y)) return bad();
         HitRecord h; Ray r(Vector3(0, 0, 0), Vector3(0, 0, -1));
-        int idx = rend_.pickHit(scene_, x, y, W_, H_, dist_, h, &r);
+        int idx = rend_.pickHit(scene_, x, y, W_, H_, h, &r);
         if (idx >= 0) ed_.select(idx, h.point); else ed_.deselect();
         onPick(idx, h, r, x, y);
         return true;
@@ -244,6 +257,33 @@ bool SceneConsole::execute(const std::string& line, bool& quit) {
         else if (sub == "dolly") { if (!num(a) || a <= 0) return bad(); ed_.dolly(a); }
         else if (sub == "pan") { if (!num(a) || !num(b)) return bad(); ed_.pan(a, b); }
         else if (sub == "walk") { if (!num(a)) return bad(); ed_.walk(a); }
+        else if (sub == "d") { if (!num(a) || a <= 0) return bad(); scene_.janela.setD(a); }
+        else if (sub == "window") {
+            float x0, x1, y0, y1;
+            if (!num(x0) || !num(x1) || !num(y0) || !num(y1) || x1 <= x0 || y1 <= y0) return bad();
+            scene_.janela.setBounds(x0, x1, y0, y1);
+        }
+        else return bad();
+        printCamera();
+        return true;
+    }
+    else if (cmd == "zoom") {
+        float f;
+        if (!num(f) || f <= 0) return bad();
+        ed_.zoom(f);
+        printCamera();
+        return true;
+    }
+    else if (cmd == "proj") {
+        std::string kind;
+        if (!(in >> kind)) return bad();
+        if (kind == "persp" || kind == "perspective") ed_.setProjection(Projection::Perspective);
+        else if (kind == "ortho") ed_.setProjection(Projection::Orthographic);
+        else if (kind == "oblique") {
+            ed_.setProjection(Projection::Oblique);
+            float a, k;
+            if (in >> a >> k) { scene_.obliqueAngle = a; scene_.obliqueK = k; }
+        }
         else return bad();
         printCamera();
         return true;

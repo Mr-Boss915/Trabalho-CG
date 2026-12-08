@@ -161,6 +161,11 @@ void SceneEditor::walk(float forward) {
     applyCamera();
 }
 
+void SceneEditor::zoom(float factor) {
+    if (factor <= 0.f) return;
+    scene_.janela.zoom(factor);
+}
+
 std::string SceneEditor::status() const {
     static const char* modes[] = { "TRANSLACAO", "ROTACAO", "ROTACAO-olhar(quaternio)", "ESCALA", "CISALHAMENTO" };
     static const char* axes[] = { "X", "Y", "Z", "todos" };
@@ -168,6 +173,9 @@ std::string SceneEditor::status() const {
     s += modes[int(mode)];
     s += " | eixo: ";
     s += axes[int(axis)];
+    static const char* projs[] = { "perspectiva", "ortografica", "obliqua" };
+    s += " | proj: ";
+    s += projs[int(scene_.projection)];
     s += " | selecionado: ";
     s += (sel_ < 0) ? std::string("nenhum") : "#" + std::to_string(sel_);
     return s;
