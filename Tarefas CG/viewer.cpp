@@ -214,7 +214,10 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_WHEEL:
-                editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
+                if (SDL_GetModState() & SDL_KMOD_SHIFT)
+                    editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
+                else
+                    editor.zoom(e.wheel.y > 0 ? 1.1f : 1.f / 1.1f);
                 input = true;
                 break;
 
@@ -235,8 +238,8 @@ int main(int argc, char** argv) {
                 case SDLK_1: editor.setProjection(Projection::Perspective); break;
                 case SDLK_2: editor.setProjection(Projection::Orthographic); break;
                 case SDLK_3: editor.setProjection(Projection::Oblique); break;
-                case SDLK_EQUALS: case SDLK_PLUS: case SDLK_KP_PLUS: editor.zoom(0.9f); break;
-                case SDLK_MINUS: case SDLK_KP_MINUS: editor.zoom(1.1f); break;
+                case SDLK_EQUALS: case SDLK_PLUS: case SDLK_KP_PLUS: editor.zoom(1.1f); break;
+                case SDLK_MINUS: case SDLK_KP_MINUS: editor.zoom(1.f / 1.1f); break;
                 case SDLK_TAB: editor.selectNext(); break;
                 case SDLK_BACKSPACE: editor.resetSelected(); break;
                 case SDLK_RIGHT: case SDLK_UP:    editor.apply(keyAmount(+1)); break;

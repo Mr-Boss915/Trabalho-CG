@@ -115,11 +115,15 @@ bounded
 ```
 ### Transformacoes
 ```
-translate tx ty tz         scale sx sy sz
+translate tx ty tz
+scale sx sy sz
 rotatex g | rotatey g | rotatez g
 rotate ax ay az g          rotateq ax ay az g     # eixo arbitrário: mudança de base / quatérnio
-shear xy xz yx yz zx zy    mirror px py pz nx ny nz
-pivot cx cy cz             matrix m00 m01 ... m33   # 16 valores, linha a linha
+shear xy xz yx yz zx zy
+mirror px py pz nx ny nz
+pivot cx cy cz
+matrix m00 m01 ... m33   # 16 valores, linha a linha
+
 ```
 ```Inserir apos os objetos```
 
@@ -139,8 +143,10 @@ do objeto para guardar a transformação.
 | Clique esquerdo | Seleciona o objeto (picking); o ponto clicado vira o pivot |
 | Arrastar esquerdo | Aplica a transformação do modo atual |
 | Arrastar direito | Orbita a câmera |
-| Arrastar do meio / roda | Pan / aproximar |
-| `+` / `-` | Zoom in / zoom out (reduz / aumenta a janela) |
+| Arrastar do meio | Pan |
+| Roda | Zoom (muda a janela) |
+| Shift + roda | Aproximar (dolly) |
+| `+` / `-` | Zoom in / zoom out |
 | `1` `2` `3` | Projeção: perspectiva, ortográfica, oblíqua |
 | `T` `R` `V` `C` `H` `M` | Modo: translação, rotação, rotação em torno do olhar, escala, cisalhamento, espelho |
 | `X` `Y` `Z` / Espaço | Eixo da transformação / todos |
@@ -170,8 +176,8 @@ do objeto para guardar a transformação.
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
 | 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | Atendido | token `window` |
 | 3.1 | Projeção em perspectiva | Obrig. | Atendido | - |
-| 3.1.1.1 | Zoom out | Obrig. | Atendido | tecla `-` / `zoom` |
-| 3.1.1.2 | Zoom in | Obrig. | Atendido | tecla `+` / `zoom` |
+| 3.1.1.1 | Zoom out | Obrig. | Atendido | roda / tecla `-` / `zoom` |
+| 3.1.1.2 | Zoom in | Obrig. | Atendido | roda / tecla `+` / `zoom` |
 | 3.1.2 | Perspectiva com um, dois e três pontos de fuga | +0,5 cada | - | - |
 | 3.2 | Projeção ortográfica | +0,5 | Atendido | tecla `2` |
 | 3.3 | Projeção oblíqua | +0,5 | Atendido | tecla `3` |

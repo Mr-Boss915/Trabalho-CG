@@ -14,6 +14,17 @@ void SceneEditor::reset() {
     target_ = scene_.camera.getLookAt();
     up_ = scene_.camera.getUp();
     fov_ = scene_.camera.getFov();
+
+    eye0_ = eye_; target0_ = target_; up0_ = up_; fov0_ = fov_;   // camera como veio do .txt
+    janela0_ = scene_.janela;                                      // janela como veio do .txt
+    zoom_ = 1.f;
+}
+
+void SceneEditor::resetCamera() {
+    eye_ = eye0_; target_ = target0_; up_ = up0_; fov_ = fov0_;
+    zoom_ = 1.f;
+    applyZoom();
+    applyCamera();
 }
 
 // selecao
@@ -147,6 +158,18 @@ void SceneEditor::dolly(float factor) {
     applyCamera();
 }
 
+void SceneEditor::zoom(float factor) {
+    zoom_ *= factor;
+    if (zoom_ < 0.05f) zoom_ = 0.05f;
+    if (zoom_ > 20.f)  zoom_ = 20.f;
+    applyZoom();
+}
+
+void SceneEditor::applyZoom() {
+    scene_.janela = janela0_;
+    scene_.janela.zoom(1.f / zoom_);
+}
+
 void SceneEditor::pan(float right, float up) {
     Vector3 d = scene_.camera.getU() * right + scene_.camera.getV() * up;
     eye_ = eye_ + d;
@@ -159,11 +182,6 @@ void SceneEditor::walk(float forward) {
     eye_ = eye_ + d;
     target_ = target_ + d;
     applyCamera();
-}
-
-void SceneEditor::zoom(float factor) {
-    if (factor <= 0.f) return;
-    scene_.janela.zoom(factor);
 }
 
 std::string SceneEditor::status() const {

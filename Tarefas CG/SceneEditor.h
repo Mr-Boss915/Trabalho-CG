@@ -51,8 +51,13 @@ public:
     void dolly(float factor);                   // factor < 1 aproxima, > 1 afasta
     void pan(float right, float up);            // desloca olho E alvo no plano da tela
     void walk(float forward);                   // desloca olho E alvo ao longo do olhar
-    void zoom(float factor);                    // factor < 1 zoom in, > 1 zoom out (muda a janela)
+    void resetCamera();
+    void zoom(float factor);                    // factor > 1 zoom in, < 1 zoom out (janela / fator acumulado)
+    float zoomFactor() const { return zoom_; }
     void setProjection(Projection p) { scene_.projection = p; }
+    // d e limites da janela base (o zoom acumulado continua sendo aplicado por cima)
+    void setWindowD(float d) { janela0_.setD(d); applyZoom(); }
+    void setWindowBounds(float x0, float x1, float y0, float y1) { janela0_.setBounds(x0, x1, y0, y1); applyZoom(); }
 
     std::string status() const;                 // texto para a barra de titulo
 
@@ -65,6 +70,12 @@ private:
 
     Vector3 eye_, target_, up_;
     float   fov_;
+
+    Vector3 eye0_, target0_, up0_;
+    float   fov0_ = 38.f;
+    Janela  janela0_;
+    float   zoom_ = 1.f;
+    void applyZoom();
 
     void rebuild(int i);
     void commit(const Mat4& op);                // M_[sel] = op * M_[sel]

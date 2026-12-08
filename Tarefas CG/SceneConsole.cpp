@@ -147,7 +147,7 @@ COMANDOS (angulos em graus; transformacoes atuam no objeto SELECIONADO)
     cam pan DIREITA CIMA       cam walk D (frente/tras)
     cam d D                    distancia focal (olho -> janela)
     cam window XMIN XMAX YMIN YMAX
-    zoom F                     F<1 zoom in, F>1 zoom out (tambem teclas + e -)
+    zoom F                     F>1 zoom in, F<1 zoom out (acumulativo; tambem roda e teclas + e -)
     proj persp | ortho | oblique [ANGULO K]   (tambem teclas 1, 2, 3)
   Cena
     recarregar                 recarrega a cena atual **nao funcional
@@ -257,11 +257,11 @@ bool SceneConsole::execute(const std::string& line, bool& quit) {
         else if (sub == "dolly") { if (!num(a) || a <= 0) return bad(); ed_.dolly(a); }
         else if (sub == "pan") { if (!num(a) || !num(b)) return bad(); ed_.pan(a, b); }
         else if (sub == "walk") { if (!num(a)) return bad(); ed_.walk(a); }
-        else if (sub == "d") { if (!num(a) || a <= 0) return bad(); scene_.janela.setD(a); }
+        else if (sub == "d") { if (!num(a) || a <= 0) return bad(); ed_.setWindowD(a); }
         else if (sub == "window") {
             float x0, x1, y0, y1;
             if (!num(x0) || !num(x1) || !num(y0) || !num(y1) || x1 <= x0 || y1 <= y0) return bad();
-            scene_.janela.setBounds(x0, x1, y0, y1);
+            ed_.setWindowBounds(x0, x1, y0, y1);
         }
         else return bad();
         printCamera();
