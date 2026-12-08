@@ -294,6 +294,9 @@ int main(int argc, char** argv) {
         if (input) { dirty = true; lastInput = now; }
 
         if (dirty) {
+            dist = Renderer::windowDistance(scene);   // 'cam d' pode ter mudado
+            unit = dist / 200.f;
+            editor.minDistance = 5.f * unit;
             bool interacting = lDown || rDown || mDown || (now - lastInput < 150);
             lowRes = interacting;
             draw(interacting ? 4 : 1);

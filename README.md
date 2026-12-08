@@ -19,6 +19,8 @@ Favor usar quebra de linha para objetos e espaco para transformacoes
 ```
 camera   eye(3) lookAt(3) up(3) fov
 janela   largura altura z          # distância do olho à janela = abs(eye.z - z)
+window   d xmin xmax ymin ymax     # alternativa a janela: distância focal e limites em coordenadas de câmera
+projection perspective | ortho | oblique [angulo k]   # padrão: perspective; cabinet = 45 0.5, cavaleira = 45 1
 ambient  r g b
 background r g b
 light    posição(3) intensidade(3)
@@ -124,7 +126,7 @@ pivot cx cy cz             matrix m00 m01 ... m33   # 16 valores, linha a linha
 ### Terminal
  
 `list`, `select N`, `pick X Y`, `info`, `pivot X Y Z`, `translate`, `scale`, `rotatex|y|z`,
-`rotate`, `rotateq`, `shear`, `mirror`, `reset`, `export`, `cam`, `recarregar`, `ajuda`, `sair`.
+`rotate`, `rotateq`, `shear`, `mirror`, `reset`, `export`, `cam` (`cam d D`, `cam window x0 x1 y0 y1`), `zoom F`, `proj persp|ortho|oblique`, `recarregar`, `ajuda`, `sair`.
  
 `export` imprime uma linha `matrix` com a matriz acumulada do objeto; cole-a no `.txt` depois
 do objeto para guardar a transformação.
@@ -138,6 +140,8 @@ do objeto para guardar a transformação.
 | Arrastar esquerdo | Aplica a transformação do modo atual |
 | Arrastar direito | Orbita a câmera |
 | Arrastar do meio / roda | Pan / aproximar |
+| `+` / `-` | Zoom in / zoom out (reduz / aumenta a janela) |
+| `1` `2` `3` | Projeção: perspectiva, ortográfica, oblíqua |
 | `T` `R` `V` `C` `H` `M` | Modo: translação, rotação, rotação em torno do olhar, escala, cisalhamento, espelho |
 | `X` `Y` `Z` / Espaço | Eixo da transformação / todos |
 | `W A S D Q E` | Move a câmera |
@@ -164,13 +168,13 @@ do objeto para guardar a transformação.
 | 1.5.3 | Luz direcional | +0,5 | - | - |
 | 1.5.4 | Luz ambiente | Obrig. | Atendido | - |
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
-| 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | - | - |
+| 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | Atendido | token `window` |
 | 3.1 | Projeção em perspectiva | Obrig. | Atendido | - |
-| 3.1.1.1 | Zoom out | Obrig. | - | - |
-| 3.1.1.2 | Zoom in | Obrig. | - | - |
+| 3.1.1.1 | Zoom out | Obrig. | Atendido | tecla `-` / `zoom` |
+| 3.1.1.2 | Zoom in | Obrig. | Atendido | tecla `+` / `zoom` |
 | 3.1.2 | Perspectiva com um, dois e três pontos de fuga | +0,5 cada | - | - |
-| 3.2 | Projeção ortográfica | +0,5 | - | - |
-| 3.3 | Projeção oblíqua | +0,5 | - | - |
+| 3.2 | Projeção ortográfica | +0,5 | Atendido | tecla `2` |
+| 3.3 | Projeção oblíqua | +0,5 | Atendido | tecla `3` |
 | 5.1 | Função de pick | Obrig. | Atendido | - |
 | 5.2 | Interface gráfica | +0,5 a 1,0 | Parcial | Terminal com comandos fazer interface |
 

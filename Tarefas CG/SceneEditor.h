@@ -50,9 +50,9 @@ public:
     void orbit(float yawDeg, float pitchDeg);   // gira o olho em torno do alvo
     void dolly(float factor);                   // factor < 1 aproxima, > 1 afasta
     void pan(float right, float up);            // desloca olho E alvo no plano da tela
-    void walk(float forward);
+    void walk(float forward);                   // desloca olho E alvo ao longo do olhar
     void zoom(float factor);                    // factor < 1 zoom in, > 1 zoom out (muda a janela)
-    void setProjection(Projection p) { scene_.projection = p; }                   // desloca olho E alvo ao longo do olhar
+    void setProjection(Projection p) { scene_.projection = p; }
 
     std::string status() const;                 // texto para a barra de titulo
 

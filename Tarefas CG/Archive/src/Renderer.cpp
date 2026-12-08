@@ -183,6 +183,10 @@ static float parallelScale(const Scene& s) {
     return (s.camera.getEye() - s.camera.getLookAt()).length() / Renderer::windowDistance(s);
 }
 
+static float targetDistance(const Scene& s) {
+    return (s.camera.getEye() - s.camera.getLookAt()).length();
+}
+
 static Vector3 obliqueShift(const Scene& s) {
     constexpr float PI = 3.14159265358979323846f;
     float a = s.obliqueAngle * PI / 180.f;
@@ -203,7 +207,13 @@ Ray Renderer::pixelRay(const Scene& s, int x, int y, int W, int H)const {
     }
     float sc = parallelScale(s);
     Vector3 origin = eye + u * (cx * sc) + v * (cy * sc);
-    Vector3 dir = (s.projection == Projection::Oblique) ? (-w) - obliqueShift(s) : -w;
+    Vector3 dir = -w;
+    if (s.projection == Projection::Oblique) {
+        // deslocamento medido a partir do plano do alvo: o que esta nele nao se move
+        Vector3 sh = obliqueShift(s);
+        origin = origin + sh * targetDistance(s);
+        dir = dir - sh;
+    }
     return Ray(origin, dir.normalized());
 }
 
@@ -269,8 +279,8 @@ bool Renderer::project(const Scene& s, const Vector3& p, int W, int H, float& sx
     } else {
         float sc = parallelScale(s);
         Vector3 sh = (s.projection == Projection::Oblique) ? obliqueShift(s) : Vector3(0, 0, 0);
-        cx = (q.dot(s.camera.getU()) + z * sh.dot(s.camera.getU())) / sc;
-        cy = (q.dot(s.camera.getV()) + z * sh.dot(s.camera.getV())) / sc;
+        cx = (q.dot(s.camera.getU()) + (z - targetDistance(s)) * sh.dot(s.camera.getU())) / sc;
+        cy = (q.dot(s.camera.getV()) + (z - targetDistance(s)) * sh.dot(s.camera.getV())) / sc;
     }
     const Janela& j = s.janela;
     sx = (cx - j.xmin()) / j.width() * W;
