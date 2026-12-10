@@ -27,14 +27,16 @@ bool Renderer::closestHit(const Scene& s, const Ray& r, HitRecord& hit, int* ind
 }
 
 bool Renderer::isInShadow(const Scene& s, const Vector3& p, const Vector3& n, const PointLight& l)const {
-    // STUDENT TODO 4: raio de sombra.
-    Vector3 d = l.position() - p;
-    float   dist = d.length();
-    Ray     sr(p + n * eps_, d / dist);
+    // Raio de sombra do ponto para a luz. Na luz direcional a "distancia" e infinita:
+    // qualquer objeto na direcao da luz bloqueia.
+    Vector3 d = l.directionTo(p);
+    float   dist = l.distanceTo(p);
+    float   tMax = std::isinf(dist) ? std::numeric_limits<float>::infinity() : dist - eps_;
+    Ray     sr(p + n * eps_, d);
 
     for (const auto& o : s.objects) {
         HitRecord h;
-        if (o->intersect(sr, eps_, dist - eps_, h)) return true;
+        if (o->intersect(sr, eps_, tMax, h)) return true;
     }
     return false;
 }
@@ -43,12 +45,12 @@ Color Renderer::shade(const Scene& s, const Ray& r, const HitRecord& h, bool ver
     // STUDENT TODO 5: modelo de Phong (ambiente + difusa + especular).
     const Material& m = *h.material;
 
-	// Se o material tem uma textura valida substitui a cor difusa e ambiente pela amostra da textura - apenas para plaano
+    // Se o material tem uma textura valida substitui a cor difusa e ambiente pela amostra da textura - apenas para plaano
     bool    hasTex = (m.texture != nullptr) && m.texture->valid();
     Color   surface = hasTex ? m.texture->sample(h.u, h.v) : m.kd;
     Color   ambient = hasTex ? surface : m.ka;
 
-	// usar "ambient"/"surface" devida cor vir da textura
+    // usar "ambient"/"surface" devida cor vir da textura
     Color   ambPart = ambient * s.ambientLight;
     Color   out = ambPart;
     Vector3 N = h.normal.normalized();
@@ -59,17 +61,25 @@ Color Renderer::shade(const Scene& s, const Ray& r, const HitRecord& h, bool ver
     }
 
     for (const auto& l : s.lights) {
+        float att = l.attenuation(h.point);
+        if (verbose && l.type() != LightType::Point) {
+            std::cout << "  Luz " << (l.type() == LightType::Directional ? "direcional" : "spot")
+                << "  fator = " << att << "\n";
+        }
+        if (att <= 0.f) continue;
+
         bool shadow = isInShadow(s, h.point, N, l);
         if (verbose) {
             std::cout << "  Sombra    = " << (shadow ? "SIM (luz bloqueada)" : "NAO (luz chega ao ponto)") << "\n";
         }
         if (shadow) continue;
-        Vector3 L = (l.position() - h.point).normalized();
+        Vector3 L = l.directionTo(h.point);
+        Color   I = l.intensity() * att;
         float   ndotl = std::max(0.f, N.dot(L));
-        Color   diff = (surface * l.intensity()) * ndotl;
+        Color   diff = (surface * I) * ndotl;
         Vector3 R = (2.f * N.dot(L) * N - L).normalized();
         float   rv = std::max(0.f, R.dot(V));
-        Color   spec = (m.ks * l.intensity()) * std::pow(rv, m.shininess);
+        Color   spec = (m.ks * I) * std::pow(rv, m.shininess);
         out += diff + spec;
         if (verbose) {
             std::cout << "  L         = (" << L.x << ", " << L.y << ", " << L.z << ")\n";
@@ -86,8 +96,6 @@ Color Renderer::shade(const Scene& s, const Ray& r, const HitRecord& h, bool ver
 }
 
 Color Renderer::centerColor(const Scene& s, bool verbose)const {
-    // Raio central: do olho para o lookAt. Como a camera olha para -W,
-    // a direcao e exatamente -W (o mesmo que (lookAt - eye) normalizado).
     const Vector3 eye = s.camera.getEye();
     const Vector3 dir = (-s.camera.getW()).normalized();
     Ray r(eye, dir);
@@ -276,7 +284,8 @@ bool Renderer::project(const Scene& s, const Vector3& p, int W, int H, float& sx
         float d = windowDistance(s);
         cx = q.dot(s.camera.getU()) / z * d;    // posicao na janela
         cy = q.dot(s.camera.getV()) / z * d;
-    } else {
+    }
+    else {
         float sc = parallelScale(s);
         Vector3 sh = (s.projection == Projection::Oblique) ? obliqueShift(s) : Vector3(0, 0, 0);
         cx = (q.dot(s.camera.getU()) + (z - targetDistance(s)) * sh.dot(s.camera.getU())) / sc;

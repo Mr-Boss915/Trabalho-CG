@@ -59,7 +59,7 @@ static void tryAttachTexture(std::istream& in, Material& m) {
 
 static std::shared_ptr<Object> applyTransforms(std::istream& in,
     std::shared_ptr<Object> obj) {
-    Mat4 M;                      
+    Mat4 M;
     Vector3 pivot(0.f, 0.f, 0.f);
     bool any = false;
 
@@ -70,7 +70,7 @@ static std::shared_ptr<Object> applyTransforms(std::istream& in,
 
     std::string tok;
     while (readToken(in, tok)) {
-        if (!tok.empty() && tok[0] == '#') {      
+        if (!tok.empty() && tok[0] == '#') {
             std::string line;
             std::getline(in, line);
             continue;
@@ -102,7 +102,7 @@ static std::shared_ptr<Object> applyTransforms(std::istream& in,
             float a; in >> a;
             op = aroundPivot(Mat4::rotateAxis(ax, a));
         }
-        else if (tok == "rotateq") {            
+        else if (tok == "rotateq") {
             auto ax = v3(in);
             float a; in >> a;
             op = aroundPivot(Mat4::rotateAxisQuat(ax, a));
@@ -117,7 +117,7 @@ static std::shared_ptr<Object> applyTransforms(std::istream& in,
             auto n = v3(in);
             op = Mat4::mirror(p, n);
         }
-        else if (tok == "matrix") {              
+        else if (tok == "matrix") {
             for (int i = 0; i < 4; ++i)
                 for (int j = 0; j < 4; ++j) in >> op.m[i][j];
         }
@@ -126,10 +126,10 @@ static std::shared_ptr<Object> applyTransforms(std::istream& in,
             continue;
         }
         else {
-            pushBackToken(tok);                    
+            pushBackToken(tok);
             break;
         }
-        M = op * M;                                
+        M = op * M;
         any = true;
     }
 
@@ -190,6 +190,34 @@ Scene SceneLoader::loadFromFile(const std::string& f) {
             auto p = v3(in);
             auto c = col(in);
             s.lights.emplace_back(p, c);
+        }
+        else if (t == "directional") {
+            // directional  direcao(3) intensidade(3)   -- direcao = para ONDE a luz viaja
+            auto d = v3(in);
+            auto c = col(in);
+            if (d.length() < 1e-6f)
+                throw std::runtime_error("directional: a direcao nao pode ser nula");
+            s.lights.push_back(PointLight::Directional(d, c));
+        }
+        else if (t == "spot") {
+            // spot  posicao(3) eixo(3) intensidade(3) anguloExterno [anguloInterno]
+            // angulos em graus (meia abertura do cone); sem o interno usa 80% do externo
+            auto p = v3(in);
+            auto d = v3(in);
+            auto c = col(in);
+            float outer = 0.f;
+            in >> outer;
+            if (d.length() < 1e-6f)
+                throw std::runtime_error("spot: o eixo nao pode ser nulo");
+            if (outer <= 0.f || outer >= 90.f)
+                throw std::runtime_error("spot: anguloExterno precisa estar entre 0 e 90 graus");
+            float inner = 0.8f * outer;
+            std::string tok;
+            if (readToken(in, tok)) {
+                try { size_t n; float v = std::stof(tok, &n); if (n != tok.size()) throw 0; inner = v; }
+                catch (...) { pushBackToken(tok); }
+            }
+            s.lights.push_back(PointLight::Spot(p, d, c, outer, inner));
         }
         else if (t == "sphere") {
             auto c = v3(in);

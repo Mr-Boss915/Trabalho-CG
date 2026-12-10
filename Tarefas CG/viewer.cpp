@@ -24,7 +24,7 @@ namespace fs = std::filesystem;
 static fs::path cenaPadrao() {
     fs::path sourceFile(__FILE__);
     fs::path projectDirectory = sourceFile.parent_path();
-    return projectDirectory / "Archive" / "scenes" / "Farol.txt";
+    return projectDirectory / "Archive" / "scenes" / "Testes.txt";
 }
 
 static void savePPM(const char* path, const std::vector<uint32_t>& px, int W, int H) {
