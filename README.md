@@ -20,9 +20,11 @@ Favor usar quebra de linha para objetos e espaco para transformacoes
 camera   eye(3) lookAt(3) up(3) fov
 janela   largura altura z          # distância do olho à janela = abs(eye.z - z)
 window   d xmin xmax ymin ymax     # alternativa a janela: distância focal e limites em coordenadas de câmera
+
 projection perspective | ortho | oblique [angulo k]   # padrão: perspective; cabinet = 45 0.5, cavaleira = 45 1
 ambient  r g b
 background r g b
+
 light    posição(3) intensidade(3)
 directional    direcao(intensidade) intensidade(3)
 light    posição(3) direcao(3) intensidade(3) raiomax/min(2)
