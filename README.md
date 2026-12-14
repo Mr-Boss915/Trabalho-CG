@@ -168,7 +168,7 @@ do objeto para guardar a transformação.
 
 | Item | Requisito | Peso | Situação | Comentario |
 | --- | --- | --- | --- | --- |
-| 1.1 | Coerência temática | Obrig. | Atendido | Farol: ilha com farol, casa, pinheiros e cais (`Farol.txt`) |
+| 1.1 | Coerência temática | Obrig. | Atendido | Farol: ilha com farol, casa, pinheiros e cais (`Farol_final.txt`) |
 | 1.2 | Todos os objetos no primeiro octante | Obrig. | Atendido | cena em metros, x, y, z > 0 |
 | 1.3.1 | Esfera, cilindro, cone e malha | Obrig. | Atendido | - |
 | 1.3.2 | Pelo menos quatro materiais distintos | Obrig. | Atendido | mar, grama, pedra, madeira, folhagem, metal... |
@@ -203,7 +203,7 @@ do objeto para guardar a transformação.
 
 
 ### Cena final (Farol)
-`Farol.txt` usa: esfera (ilha), cilindro (farol, chaminé, troncos), cone (topo, copas), malha (casa = cubo escalado), plano com textura (cais),
+`Farol_final.txt` usa: esfera (ilha), cilindro (farol, chaminé, troncos), cone (topo, copas), malha (casa = cubo escalado), plano com textura (cais),
 luz pontual (sol), direcional (céu), spot (facho do farol apontado para o cais) e ambiente.
 Transformações: translação, escala, rotação em eixo arbitrário (`rotateq` na casa), cisalhamento (chaminé) e espelho (pinheiro refletido no plano z = 0,5).
 Pontos de fuga (mesma cena, só muda `camera`/`window`): 1 ponto = visada paralela a z; 2 pontos = visada horizontal girada 45° em y; 3 pontos = visada inclinada para baixo.

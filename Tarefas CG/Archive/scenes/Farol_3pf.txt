@@ -1,5 +1,5 @@
 # Farol - TRES pontos de fuga: visada inclinada (eye acima, olhando para baixo) e girada em y; x, y e z convergem
-# Primeiro octante. Mesma cena de Farol.txt; so muda o bloco camera/window.
+# Primeiro octante. Mesma cena de Farol_final.txt; so muda o bloco camera/window.
 
 camera
 1.0 0.75 1.0

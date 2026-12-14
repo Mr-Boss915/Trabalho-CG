@@ -1,5 +1,5 @@
 # Farol - UM ponto de fuga: visada paralela ao eixo z (eye e at com mesmo x e y); so as retas paralelas a z convergem
-# Primeiro octante. Mesma cena de Farol.txt; so muda o bloco camera/window.
+# Primeiro octante. Mesma cena de Farol_final.txt; so muda o bloco camera/window.
 
 camera
 0.65 0.4 1.0

@@ -1,5 +1,5 @@
 # Farol - DOIS pontos de fuga: visada horizontal (eye.y = at.y) girada 45 graus em y; retas paralelas a x e a z convergem, verticais continuam paralelas
-# Primeiro octante. Mesma cena de Farol.txt; so muda o bloco camera/window.
+# Primeiro octante. Mesma cena de Farol_final.txt; so muda o bloco camera/window.
 
 camera
 1.1 0.38 1.1
