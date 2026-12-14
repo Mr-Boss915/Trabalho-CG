@@ -24,7 +24,9 @@ projection perspective | ortho | oblique [angulo k]   # padrão: perspective; ca
 ambient  r g b
 background r g b
 light    posição(3) intensidade(3)
- 
+directional    direcao(intensidade) intensidade(3)
+light    posição(3) direcao(3) intensidade(3) raiomax/min(2)
+
 sphere   centro(3) R   ka(3) kd(3) ks(3) n
 plane    Q(3) u(3) v(3) ka(3) kd(3) ks(3) n  [bounded] [texture arquivo escala]
 cylinder base(3) eixo(3) H R ka(3) kd(3) ks(3) n  [open] 
@@ -53,9 +55,15 @@ light
 0.15 0.39 0.48
 0.6 0.6 0.6
  
-light
-0.44 0.35 0.7
-0.15 0.15 0.15
+directional
+-1 -1 -0.6
+0.35 0.35 0.45
+ 
+spot
+0 2.6 0.8
+0 -1 -0.15
+1 0.9 0.6
+20 12
 
 plane
 0.05 0.4 0.1
@@ -170,8 +178,8 @@ do objeto para guardar a transformação.
 | 1.4.4 | Cisalhamento | +0,5 | Atendido | - |
 | 1.4.5 | Espelho em relação a plano arbitrário | +0,5 | Atendido | - |
 | 1.5.1 | Luz pontual | Obrig. | Atendido | - |
-| 1.5.2 | Luz spot | +1,0 | - | - |
-| 1.5.3 | Luz direcional | +0,5 | - | - |
+| 1.5.2 | Luz spot | +1,0 | Atendido | - |
+| 1.5.3 | Luz direcional | +0,5 | Atendido | - |
 | 1.5.4 | Luz ambiente | Obrig. | Atendido | - |
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
 | 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | Atendido | token `window` |
