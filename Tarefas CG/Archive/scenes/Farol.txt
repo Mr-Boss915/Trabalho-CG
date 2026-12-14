@@ -30,7 +30,8 @@ plane
 0.7 0.7 0.8
 90
 bounded
-
+texture
+mar.jpg 0.5
 
 
 # ILHA-------------------------------------------------------------------------
@@ -289,6 +290,9 @@ madeira.jpg 14.0
 #translate
 #0.868 0.164 0.4093
 
+
+
+
 #fazer mesa para o bule  -  utilizando cubos https://images.tcdn.com.br/img/img_prod/1271041/mesa_de_piquenique_em_madeira_plastica_macica_marrom_com_furo_para_guarda_sol_100_reciclada_1_48m_lc_25_2_c56deaa0236bd4f74b475fab59fa0504.jpeg
 #subir base do farol
 #colocar uma sola na casa para ela nao flutuar
@@ -298,6 +302,6 @@ madeira.jpg 14.0
 #colocar pedras em volta da ilha  - elipsoides cinzas
 #colocar arbustos na ilha
 #colocar textura no mar
-#colocar arvores
+#colocar arvores - ok
 
 #para objetos repetidos e melhor fazer todos iguais e dps mover e escalar

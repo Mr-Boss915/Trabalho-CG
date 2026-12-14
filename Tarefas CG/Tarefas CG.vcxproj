@@ -88,6 +88,10 @@
     <Text Include="Archive\scenes\tarefa4.txt" />
     <Text Include="Archive\scenes\tarefa5.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="madeira.jpg" />
+    <Image Include="mar.jpg" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
