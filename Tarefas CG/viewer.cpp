@@ -17,6 +17,7 @@
 #include "Renderer.h"
 #include "SceneEditor.h"
 #include "SceneConsole.h"
+#include "Gui.h"
 
 
 namespace fs = std::filesystem;
@@ -107,9 +108,13 @@ int main(int argc, char** argv) {
     console.printCamera();
 
     if (!SDL_Init(SDL_INIT_VIDEO))   /* SDL3: retorna true em sucesso */ { std::cerr << SDL_GetError() << "\n"; return 1; }
-    SDL_Window* win = SDL_CreateWindow("Ray Tracer", W, H, 0);
+    const int WinH = std::max(H, Gui::MinH);   // a imagem fica a esquerda, o painel a direita
+    SDL_Window* win = SDL_CreateWindow("Ray Tracer", W + Gui::PanelW, WinH, 0);
     SDL_Renderer* ren = SDL_CreateRenderer(win, nullptr);
     SDL_Texture* tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, W, H);
+
+    Gui gui(scene, editor);
+    gui.unit = unit;
 
     std::vector<uint32_t> img;
     std::vector<int>      ids;
@@ -143,7 +148,12 @@ int main(int argc, char** argv) {
                 }
         }
         SDL_UpdateTexture(tex, nullptr, img.data(), W * 4);
-        SDL_RenderTexture(ren, tex, nullptr, nullptr);
+        SDL_SetRenderDrawColor(ren, 18, 18, 22, 255);
+        SDL_RenderClear(ren);
+        SDL_FRect dst{ 0.f, 0.f, float(W), float(H) };
+        SDL_RenderTexture(ren, tex, nullptr, &dst);
+        gui.unit = unit;
+        gui.draw(ren, W, WinH);
         SDL_RenderPresent(ren);
         };
 
@@ -182,6 +192,13 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (e.button.x >= W) {                // clique no painel lateral
+                    if (e.button.button == SDL_BUTTON_LEFT && gui.mouseDown(e.button.x, e.button.y)) {
+                        input = true; setTitle();
+                    }
+                    break;
+                }
+                if (e.button.y >= H) break;           // area vazia abaixo da imagem
                 if (e.button.button == SDL_BUTTON_LEFT) {
                     lDown = true;
                     HitRecord hit; Ray ray(Vector3(0, 0, 0), Vector3(0, 0, -1));
@@ -195,6 +212,7 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_UP:
+                gui.mouseUp();
                 if (e.button.button == SDL_BUTTON_LEFT) { lDown = false; if (objMoved) { console.printSelected(); objMoved = false; } }
                 if (e.button.button == SDL_BUTTON_RIGHT) { rDown = false; if (camMoved) { console.printCamera();   camMoved = false; } }
                 if (e.button.button == SDL_BUTTON_MIDDLE) { mDown = false; if (camMoved) { console.printCamera();   camMoved = false; } }
@@ -214,6 +232,7 @@ int main(int argc, char** argv) {
                 break;
 
             case SDL_EVENT_MOUSE_WHEEL:
+                if (e.wheel.mouse_x >= W) break;
                 if (SDL_GetModState() & SDL_KMOD_SHIFT)       // Shift + roda: anda com a camera
                     editor.dolly(e.wheel.y > 0 ? 0.9f : 1.1f);
                 else                                          // roda: zoom in / zoom out
@@ -294,6 +313,8 @@ int main(int argc, char** argv) {
         }
 
         Uint64 now = SDL_GetTicks();
+        if (gui.tick(now)) { input = true; setTitle(); }      // botao do painel segurado
+        if (gui.savePressed) { gui.savePressed = false; savePPM("captura.ppm", img, W, H); std::cout << "captura.ppm salva\n"; }
         if (input) { dirty = true; lastInput = now; }
 
         if (dirty) {
