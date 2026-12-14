@@ -35,6 +35,7 @@
     <ClCompile Include="Archive\src\Vector3.cpp" />
     <ClCompile Include="Cone.cpp" />
     <ClCompile Include="Cylinder.cpp" />
+    <ClCompile Include="Gui.cpp" />
     <ClCompile Include="ListMesh.cpp" />
     <ClCompile Include="Mat4.cpp" />
     <ClCompile Include="Mesh.cpp" />
@@ -65,6 +66,7 @@
     <ClInclude Include="Archive\header\Vector3.h" />
     <ClInclude Include="Cone.h" />
     <ClInclude Include="Cylinder.h" />
+    <ClInclude Include="Gui.h" />
     <ClInclude Include="ListMesh.h" />
     <ClInclude Include="Mat4.h" />
     <ClInclude Include="Mesh.h" />

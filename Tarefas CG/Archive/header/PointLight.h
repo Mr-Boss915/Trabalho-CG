@@ -29,6 +29,14 @@ public:
     const Vector3& direction()const { return direction_; }
     const Color& intensity()const { return intensity_; }
 
+    // edicao pela interface grafica
+    void  setPosition(const Vector3& p) { position_ = p; }
+    void  setDirection(const Vector3& d) { if (d.length() > 1e-6f) direction_ = d.normalized(); }
+    void  setIntensity(const Color& c) { intensity_ = c; }
+    float outerDeg()const;
+    float innerDeg()const;
+    void  setAngles(float outerDeg, float innerDeg);   // so spot
+
     Vector3 directionTo(const Vector3& p)const;
     float   distanceTo(const Vector3& p)const;
     float   attenuation(const Vector3& p)const;

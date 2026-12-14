@@ -57,3 +57,13 @@ float PointLight::attenuation(const Vector3& p)const {
     float t = (c - cosOuter_) / (cosInner_ - cosOuter_); 
     return t * t * (3.f - 2.f * t);          // atenuacao
 }
+
+float PointLight::outerDeg()const { return std::acos(std::min(1.f, std::max(-1.f, cosOuter_))) * 180.f / kPi; }
+float PointLight::innerDeg()const { return std::acos(std::min(1.f, std::max(-1.f, cosInner_))) * 180.f / kPi; }
+
+void PointLight::setAngles(float outer, float inner) {
+    outer = std::min(std::max(outer, 0.1f), 89.9f);
+    inner = std::min(std::max(inner, 0.f), outer);
+    cosOuter_ = std::cos(outer * kPi / 180.f);
+    cosInner_ = std::cos(inner * kPi / 180.f);
+}
