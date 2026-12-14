@@ -168,11 +168,11 @@ do objeto para guardar a transformação.
 
 | Item | Requisito | Peso | Situação | Comentario |
 | --- | --- | --- | --- | --- |
-| 1.1 | Coerência temática | Obrig. | - | - |
-| 1.2 | Todos os objetos no primeiro octante | Obrig. | - | - |
+| 1.1 | Coerência temática | Obrig. | Atendido | Farol: ilha com farol, casa, pinheiros e cais (`Farol.txt`) |
+| 1.2 | Todos os objetos no primeiro octante | Obrig. | Atendido | cena em metros, x, y, z > 0 |
 | 1.3.1 | Esfera, cilindro, cone e malha | Obrig. | Atendido | - |
-| 1.3.2 | Pelo menos quatro materiais distintos | Obrig. | - | - |
-| 1.3.3 | Pelo menos uma textura | Obrig. | - | apenas plano |
+| 1.3.2 | Pelo menos quatro materiais distintos | Obrig. | Atendido | mar, grama, pedra, madeira, folhagem, metal... |
+| 1.3.3 | Pelo menos uma textura | Obrig. | Atendido | `madeira.jpg` no cais (textura so em plano) |
 | 1.4.1 | Translação | Obrig. | Atendido | - |
 | 1.4.2 | Rotação em torno de x, y ou z | Obrig. | Atendido | - |
 | 1.4.2 | Rotação em eixo arbitrário  | Obrig. | Atendido | - |
@@ -188,7 +188,7 @@ do objeto para guardar a transformação.
 | 3.1 | Projeção em perspectiva | Obrig. | Atendido | - |
 | 3.1.1.1 | Zoom out | Obrig. | Atendido | roda / tecla `-` / `zoom` |
 | 3.1.1.2 | Zoom in | Obrig. | Atendido | roda / tecla `+` / `zoom` |
-| 3.1.2 | Perspectiva com um, dois e três pontos de fuga | +0,5 cada | - | - |
+| 3.1.2 | Perspectiva com um, dois e três pontos de fuga | +0,5 cada | Atendido | `Farol_1pf.txt`, `Farol_2pf.txt`, `Farol_3pf.txt` |
 | 3.2 | Projeção ortográfica | +0,5 | Atendido | tecla `2` |
 | 3.3 | Projeção oblíqua | +0,5 | Atendido | tecla `3` |
 | 5.1 | Função de pick | Obrig. | Atendido | - |
@@ -201,3 +201,9 @@ do objeto para guardar a transformação.
 
 
 
+
+### Cena final (Farol)
+`Farol.txt` usa: esfera (ilha), cilindro (farol, chaminé, troncos), cone (topo, copas), malha (casa = cubo escalado, bule = `teapot_q.obj`), plano com textura (cais),
+luz pontual (sol), direcional (céu), spot (facho do farol apontado para o cais) e ambiente.
+Transformações: translação, escala, rotação em eixo arbitrário (`rotateq` no bule), cisalhamento (chaminé) e espelho (pinheiro refletido no plano z = 0,5).
+Pontos de fuga (mesma cena, só muda `camera`/`window`): 1 ponto = visada paralela a z; 2 pontos = visada horizontal girada 45° em y; 3 pontos = visada inclinada para baixo.

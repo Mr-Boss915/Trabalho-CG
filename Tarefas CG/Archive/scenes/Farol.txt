@@ -1,37 +1,50 @@
-# Ilha com farol e casa. Unidades em METROS, PRIMEIRO OCTANTE (x, y, z > 0)
- 
+# Farol: ilha com farol, casa, pinheiros e cais. Unidades em metros, PRIMEIRO OCTANTE (x, y, z > 0)
+# Perspectiva (padrao). Trocar o bloco camera/janela por Farol_1pf/2pf/3pf.txt para ver pontos de fuga.
+
 camera
-0.85 0.9 1.4
-0.5 0.32 0.5
+1.0 0.78 1.15
+0.62 0.3 0.55
 0 1 0
 38
- 
-janela
-0.2 0.182 0.45
- 
+
+window
+0.45 -0.22 0.22 -0.2 0.2
+
 ambient
-0.35 0.35 0.35
- 
+0.3 0.3 0.3
+
 background
-1 1 1
- 
-# sol
+0.55 0.75 0.95
+
+# SOL (luz pontual)
 light
 0.2 0.9 0.9
 0.85 0.85 0.8
- 
-#MAR
+
+# CEU / LUA (luz direcional, fraca e azulada)
+directional
+-0.4 -1 -0.5
+0.15 0.15 0.25
+
+# FACHO DO FAROL (spot) apontado para o cais
+spot
+0.455 0.37 0.525
+0.7 -0.3 0.2
+1 0.9 0.6
+25 15
+
+# MAR
 plane
 0.01 0.25 0.01
 0 0 1.2
 1.2 0 0
-0.0 0.6 0.9
-0.0 0.6 0.9
-0.0 0.6 0.9
-60
+0.0 0.3 0.45
+0.0 0.5 0.8
+0.1 0.1 0.1
+30
 bounded
- 
-#ILHA
+
+# ILHA
 sphere
 0.5 0.2 0.5
 0.2
@@ -43,8 +56,8 @@ pivot
 0.5 0.22 0.5
 scale
 1 0.5 1
- 
-#FAROL
+
+# FAROL (corpo)
 cylinder
 0.455 0.29 0.525
 0 1 0
@@ -56,8 +69,7 @@ cylinder
 15
 open
 
- 
-#TOPO DO FAROL
+# TOPO DO FAROL
 cone
 0.455 0.38 0.525
 0 1 0
@@ -67,8 +79,8 @@ cone
 0.90 0.90 0.90
 0.40 0.40 0.40
 60
- 
-#CASA
+
+# CASA (malha: cubo escalado)
 mesh
 cubo_q.obj
 0.30 0.18 0.10
@@ -81,4 +93,93 @@ scale
 0.7 0.4 0.4
 translate
 0.25 0.205 0.21
- 
+
+# CHAMINE da casa (cisalhamento em x proporcional a y)
+cylinder
+0.51 0.335 0.52
+0 1 0
+0.04
+0.008
+0.25 0.05 0.04
+0.60 0.15 0.10
+0.10 0.10 0.10
+10
+pivot
+0.51 0.335 0.52
+shear
+0.4 0 0 0 0 0
+
+# PINHEIRO (tronco + copa) e seu espelho em relacao ao plano z = 0.5
+cylinder
+0.56 0.285 0.40
+0 1 0
+0.035
+0.006
+0.25 0.12 0.05
+0.40 0.22 0.10
+0.05 0.05 0.05
+5
+cone
+0.56 0.31 0.40
+0 1 0
+0.06
+0.03
+0.02 0.20 0.04
+0.05 0.45 0.12
+0.05 0.05 0.05
+10
+cylinder
+0.56 0.285 0.40
+0 1 0
+0.035
+0.006
+0.25 0.12 0.05
+0.40 0.22 0.10
+0.05 0.05 0.05
+5
+mirror
+0.5 0 0.5
+0 0 1
+cone
+0.56 0.31 0.40
+0 1 0
+0.06
+0.03
+0.02 0.20 0.04
+0.05 0.45 0.12
+0.05 0.05 0.05
+10
+mirror
+0.5 0 0.5
+0 0 1
+
+# CAIS de madeira (plano com textura)
+plane
+0.66 0.258 0.55
+0.24 0 0
+0 0 0.08
+0.6 0.6 0.6
+0.6 0.6 0.6
+0.2 0.2 0.2
+20
+bounded
+texture
+madeira.jpg
+4
+
+# BULE do faroleiro sobre o cais (rotacao em eixo arbitrario + escala + translacao)
+mesh
+teapot_q.obj
+0.30 0.30 0.35
+0.85 0.85 0.90
+0.70 0.70 0.70
+60
+pivot
+0.25 0.10 0.30
+scale
+0.9 0.9 0.9
+rotateq
+0 1 0.2
+-40
+translate
+0.55 0.158 0.29

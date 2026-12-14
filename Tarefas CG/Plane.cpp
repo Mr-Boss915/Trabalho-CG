@@ -50,7 +50,8 @@ bool Plane::intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit)con
 
     hit.t = t;
     hit.point = ray.at(t);
-    hit.normal = n;
+    // plano de duas faces: a normal sempre aponta para o lado de onde o raio veio
+    hit.normal = (denom > 0) ? -n : n;
     hit.u = static_cast<float>(u_dot) * material_.textureScale;
     hit.v = static_cast<float>(v_dot) * material_.textureScale;
     hit.material = &material_;
