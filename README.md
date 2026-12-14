@@ -203,9 +203,9 @@ do objeto para guardar a transformação.
 
 
 ### Cena final (Farol)
-`Farol.txt` usa: esfera (ilha), cilindro (farol, chaminé, troncos), cone (topo, copas), malha (casa = cubo escalado, bule = `teapot_q.obj`), plano com textura (cais),
+`Farol.txt` usa: esfera (ilha), cilindro (farol, chaminé, troncos), cone (topo, copas), malha (casa = cubo escalado), plano com textura (cais),
 luz pontual (sol), direcional (céu), spot (facho do farol apontado para o cais) e ambiente.
-Transformações: translação, escala, rotação em eixo arbitrário (`rotateq` no bule), cisalhamento (chaminé) e espelho (pinheiro refletido no plano z = 0,5).
+Transformações: translação, escala, rotação em eixo arbitrário (`rotateq` na casa), cisalhamento (chaminé) e espelho (pinheiro refletido no plano z = 0,5).
 Pontos de fuga (mesma cena, só muda `camera`/`window`): 1 ponto = visada paralela a z; 2 pontos = visada horizontal girada 45° em y; 3 pontos = visada inclinada para baixo.
 
 ### Interface gráfica (painel lateral)

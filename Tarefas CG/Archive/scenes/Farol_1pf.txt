@@ -93,6 +93,11 @@ scale
 0.7 0.4 0.4
 translate
 0.25 0.205 0.21
+pivot
+0.5 0.305 0.51
+rotateq
+0.1 1 0.05
+20
 
 # CHAMINE da casa (cisalhamento em x proporcional a y)
 cylinder
@@ -166,20 +171,3 @@ bounded
 texture
 madeira.jpg
 4
-
-# BULE do faroleiro sobre o cais (rotacao em eixo arbitrario + escala + translacao)
-mesh
-teapot_q.obj
-0.30 0.30 0.35
-0.85 0.85 0.90
-0.70 0.70 0.70
-60
-pivot
-0.25 0.10 0.30
-scale
-0.9 0.9 0.9
-rotateq
-0 1 0.2
--40
-translate
-0.55 0.158 0.29
