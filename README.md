@@ -181,7 +181,7 @@ do objeto para guardar a transformação.
 | 1.4.5 | Espelho em relação a plano arbitrário | +0,5 | Atendido | - |
 | 1.5.1 | Luz pontual | Obrig. | Atendido | - |
 | 1.5.2 | Luz spot | +1,0 | Atendido | - |
-| 1.5.3 | Luz direcional | +0,5 | Atendido | - |
+| 1.5.3 | Luz direcional | +0,5 | Implementada, fora da cena | suportada (token `directional`), mas o Farol nao usa |
 | 1.5.4 | Luz ambiente | Obrig. | Atendido | - |
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
 | 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | Atendido | token `window` |
