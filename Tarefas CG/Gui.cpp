@@ -213,12 +213,12 @@ void Gui::applySun() {
     Vector3 t = ed_.target();
     float R = std::max(0.05f, sunBase_.y - t.y);              // altura do sol acima do alvo
     float c = std::cos(phi), sn = std::sin(phi);
-    Vector3 p(sunBase_.x + R * sn, t.y + R * c, sunBase_.z);  // arco no plano x-y; meio-dia = sunBase_
+    Vector3 p(sunBase_.x + R * sn, t.y + R * (0.35f + 0.65f * c), sunBase_.z);  // arco no plano x-y; meio-dia = sunBase_; as 6h/18h o sol ja esta 35% acima do alvo
     // sol baixo: mais fraco e alaranjado
-    float k = 0.3f + 0.7f * c;
+    float k = 0.65f + 0.35f * c;
     float warm = 1.f - c;                                      // 0 ao meio-dia, 1 no horizonte
     Color base = sunColBase_;
-    Color col(base.r * k, base.g * k * (1.f - 0.35f * warm), base.b * k * (1.f - 0.7f * warm));
+    Color col(base.r * k, base.g * k * (1.f - 0.2f * warm), base.b * k * (1.f - 0.45f * warm));
     PointLight& L = scene_.lights[sunIdx_];
     L.setPosition(p);
     L.setIntensity(col);
