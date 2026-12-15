@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "Color.h"
 #include "Scene.h"
 #include "SceneEditor.h"
 
@@ -34,6 +35,16 @@ private:
     Uint64 nextRepeat_ = 0;
     int tab_ = 0, light_ = 0;
     float stepMul_ = 1.f;
+
+    // Hora do dia: a primeira luz pontual vira o "sol". A posicao escrita no .txt e o MEIO-DIA
+    // (ponto mais alto); as 6h e as 18h ela fica na altura do alvo da camera, a +-R em x.
+    float hour_ = 12.f;
+    bool  sunInit_ = false;
+    int   sunIdx_ = -1;
+    Vector3 sunBase_, sunApplied_;
+    Color   sunColBase_;
+    void syncSun();                  // detecta cena nova ou posicao editada a mao
+    void applySun();                 // calcula posicao e cor para hour_
 
     // contexto de desenho
     SDL_Renderer* ren_ = nullptr;

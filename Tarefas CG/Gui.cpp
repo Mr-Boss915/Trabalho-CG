@@ -190,7 +190,66 @@ void Gui::tabCamera() {
     y_ += 22;
 }
 
+// ---- sol (luz pontual) controlado pela hora do dia ----
+void Gui::syncSun() {
+    int idx = -1;
+    for (int i = 0; i < int(scene_.lights.size()); ++i)
+        if (scene_.lights[i].type() == LightType::Point) { idx = i; break; }
+    if (idx < 0) { sunIdx_ = -1; sunInit_ = false; return; }
+    const PointLight& L = scene_.lights[idx];
+    Vector3 p = L.position();
+    bool moved = !sunInit_ || idx != sunIdx_ ||
+        std::fabs(p.x - sunApplied_.x) + std::fabs(p.y - sunApplied_.y) + std::fabs(p.z - sunApplied_.z) > 1e-4f;
+    if (moved) {                      // cena nova ou posicao editada: o que esta la vira o meio-dia
+        sunIdx_ = idx; sunInit_ = true;
+        sunBase_ = p; sunColBase_ = L.intensity(); sunApplied_ = p; hour_ = 12.f;
+    }
+}
+
+void Gui::applySun() {
+    if (sunIdx_ < 0) return;
+    const float kPi = 3.14159265f;
+    float phi = (hour_ - 12.f) / 6.f * (kPi / 2.f);          // -90 graus (6h) ... 0 (12h) ... +90 graus (18h)
+    Vector3 t = ed_.target();
+    float R = std::max(0.05f, sunBase_.y - t.y);              // altura do sol acima do alvo
+    float c = std::cos(phi), sn = std::sin(phi);
+    Vector3 p(sunBase_.x + R * sn, t.y + R * c, sunBase_.z);  // arco no plano x-y; meio-dia = sunBase_
+    // sol baixo: mais fraco e alaranjado
+    float k = 0.3f + 0.7f * c;
+    float warm = 1.f - c;                                      // 0 ao meio-dia, 1 no horizonte
+    Color base = sunColBase_;
+    Color col(base.r * k, base.g * k * (1.f - 0.35f * warm), base.b * k * (1.f - 0.7f * warm));
+    PointLight& L = scene_.lights[sunIdx_];
+    L.setPosition(p);
+    L.setIntensity(col);
+    sunApplied_ = p;
+}
+
 void Gui::tabLights() {
+    syncSun();
+    header("Hora do dia (luz pontual = sol)");
+    if (sunIdx_ < 0) {
+        text(x0_ + 10, y_ + 4, "a cena nao tem luz pontual", 255, 160, 160);
+        y_ += 20;
+    }
+    else {
+        int hh = int(hour_), mm = int((hour_ - hh) * 60.f + 0.5f);
+        char b[32]; std::snprintf(b, sizeof b, "%02d:%02d", hh, mm % 60);
+        text(x0_ + 10, y_ + 5, "hora"); text(x0_ + 110, y_ + 5, b, 160, 255, 160);
+        button(PanelW - 96, 40, "-", false, [this] { hour_ = std::max(6.f, hour_ - 0.25f); applySun(); }, true);
+        button(PanelW - 50, 40, "+", false, [this] { hour_ = std::min(18.f, hour_ + 0.25f); applySun(); }, true);
+        y_ += 22;
+        button(6, 74, "6h", false, [this] { hour_ = 6.f; applySun(); });
+        button(84, 74, "9h", false, [this] { hour_ = 9.f; applySun(); });
+        button(162, 74, "Meio-dia", hour_ == 12.f, [this] { hour_ = 12.f; applySun(); });
+        button(240, 74, "15h", false, [this] { hour_ = 15.f; applySun(); });
+        y_ += 22;
+        button(6, 74, "18h", false, [this] { hour_ = 18.f; applySun(); });
+        text(x0_ + 90, y_ + 5, "12h = ponto mais alto", 150, 150, 170);
+        y_ += 22;
+    }
+
+
     header("Luz ambiente");
     Color a = scene_.ambientLight;
     stepper("ambiente r", a.r, [this](float d) { scene_.ambientLight.r = std::clamp(scene_.ambientLight.r + d, 0.f, 1.f); }, 0.05f, 2);
