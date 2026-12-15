@@ -8,7 +8,7 @@ janela
 0.92 0.84 0.64
 
 ambient
-0.30 0.30 0.32
+0.50 0.50 0.53
 
 # SOL (luz pontual): esta posicao e o meio-dia (ponto mais alto); a hora do dia se muda na aba Luzes
 light
