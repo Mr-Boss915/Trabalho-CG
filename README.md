@@ -181,7 +181,7 @@ do objeto para guardar a transformação.
 | 1.4.5 | Espelho em relação a plano arbitrário | +0,5 | Atendido | - |
 | 1.5.1 | Luz pontual | Obrig. | Atendido | - |
 | 1.5.2 | Luz spot | +1,0 | Atendido | - |
-| 1.5.3 | Luz direcional | +0,5 | Atendido | - |
+| 1.5.3 | Luz direcional | +0,5 | Implementada, fora da cena | suportada (token `directional`), mas o Farol nao usa |
 | 1.5.4 | Luz ambiente | Obrig. | Atendido | - |
 | 2.1 | Eye, At point e Up | Obrig. | Atendido | - |
 | 2.2 | Distância focal e janela (xmin, xmax, ymin, ymax) | Obrig. | Atendido | token `window` |
@@ -213,5 +213,9 @@ O viewer abre com um painel à direita da imagem; tudo que ele faz também exist
 Segurar `-`/`+` repete a ação.
 - **Objeto:** seleciona (clique na imagem, próximo, desselecionar), modo (translação, rotação, rotação em torno do olhar/quatérnio, escala, cisalhamento), espelho, eixo, passo, aplicar `- / +`, resetar, pivot (x, y, z) e a matriz acumulada.
 - **Camera:** projeção (perspectiva, ortográfica, oblíqua com ângulo e k), zoom in/out, Eye (x, y, z), At (x, y, z), distância focal `d`, limites da janela `xmin/xmax/ymin/ymax` e reset.
-- **Luzes:** ambiente (r, g, b) e cada fonte (posição, direção, cor e, na spot, abertura externa/interna).
+- **Luzes:** hora do dia (6h a 18h), ambiente (r, g, b) e cada fonte (posição, direção, cor e, na spot, abertura externa/interna).
 - **Geral:** salvar imagem (`captura.ppm`).
+
+### Hora do dia (luz pontual como sol)
+Na aba Luzes, `hora` move a primeira luz pontual da cena num arco no plano x-y. A posição escrita no `.txt` é o **meio-dia** (ponto mais alto); às 6h e às 18h ela fica na altura do alvo da câmera, a ±R em x, com R = altura do sol acima do alvo. Sol baixo fica mais fraco e alaranjado.
+Botões: `-`/`+` (15 min), 6h, 9h, Meio-dia, 15h, 18h. Editar a posição da luz à mão redefine o meio-dia.
