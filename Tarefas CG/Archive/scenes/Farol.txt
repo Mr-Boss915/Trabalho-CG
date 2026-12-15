@@ -295,8 +295,8 @@ madeira.jpg 14.0
 
 #fazer mesa para o bule  -  utilizando cubos https://images.tcdn.com.br/img/img_prod/1271041/mesa_de_piquenique_em_madeira_plastica_macica_marrom_com_furo_para_guarda_sol_100_reciclada_1_48m_lc_25_2_c56deaa0236bd4f74b475fab59fa0504.jpeg
 #subir base do farol
-#colocar uma sola na casa para ela nao flutuar
-#fazer telhado da casa
+#colocar 2 vigas no pe da casa para ela nao flutuar
+#fazer telhado e chamine da casa
 
 #colocar pes na doca - cilindros 
 #colocar pedras em volta da ilha  - elipsoides cinzas
