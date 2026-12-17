@@ -158,7 +158,7 @@ void Gui::tabCamera() {
     y_ += 24;
 
     header("Posicao (Eye) e visada (At)");
-    float s = 10.f * unit;
+    float s = 0.2f * unit;    //rate 
     Vector3 e = ed_.eye(), t = ed_.target();
     stepper("eye x", e.x, [this](float d) { ed_.setEye(addc(ed_.eye(), 0, d)); }, s);
     stepper("eye y", e.y, [this](float d) { ed_.setEye(addc(ed_.eye(), 1, d)); }, s);
